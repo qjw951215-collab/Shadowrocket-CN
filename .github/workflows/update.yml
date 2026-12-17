@@ -1,0 +1,32 @@
+name: Update China Direct
+on:
+  schedule:
+    - cron: '23 21 * * *'  # 05:23 Asia/Shanghai
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [build.py, test_build.py, base.txt, .github/workflows/update.yml]
+
+permissions:
+  contents: write
+concurrency: china-direct
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Fetch, filter and validate
+        shell: bash
+        run: |
+          python3 build.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -m unittest -v
+      - name: Publish only changed rules
+        run: |
+          git add -- ChinaDirect.sgmodule
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update validated China direct domains'
+          git push origin HEAD:main
