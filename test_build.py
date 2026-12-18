@@ -21,6 +21,27 @@ class RoutingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build.filter_sites(set(), base, ai, set())
 
+    def test_icloud_precedes_cn_only(self):
+        self.assertEqual(build.filter_sites({'example.net'}, {'cn'}, {'icloud.com.cn'}, set()),
+                         {'example.net'})
+        for base, ai in [({'cn', 'com.cn'}, {'icloud.com.cn'}),
+                         ({'cn', 'icloud.com.cn'}, {'icloud.com.cn'}),
+                         ({'cn'}, {'icloud.com.cn', 'other.cn'}),
+                         ({'cn', 'sub.icloud.com.cn'}, {'icloud.com.cn'})]:
+            with self.subTest(base=base, ai=ai), self.assertRaises(ValueError):
+                build.filter_sites(set(), base, ai, set())
+
+    def test_openai_suffix_covers_api(self):
+        rules = ['[Rule]', 'DOMAIN,guzzoni.apple.com,PROXY',
+                 'DOMAIN,apple-relay.apple.com,PROXY', 'DOMAIN-SUFFIX,chatgpt.com,PROXY']
+        rules.extend(f'DOMAIN,node{i}.example.com,PROXY' for i in range(30))
+        module = '\n'.join(rules + ['DOMAIN-SUFFIX,openai.com,{{{固定出口}}}'])
+        self.assertIn('openai.com', build.ai_routes(module))
+        exact = module.replace('DOMAIN-SUFFIX,openai.com', 'DOMAIN,openai.com')
+        with self.assertRaises(ValueError):
+            build.ai_routes(exact)
+        self.assertIn('api.openai.com', build.ai_routes(exact + '\nDOMAIN,api.openai.com,PROXY'))
+
     def test_invalid_inputs(self):
         with self.assertRaises(ValueError):
             build.ai_routes('[Rule]\nDOMAIN,api.openai.com,PROXY')

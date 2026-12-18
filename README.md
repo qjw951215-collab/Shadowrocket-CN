@@ -27,7 +27,7 @@ https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDir
 GitHub Actions 计划于每天北京时间 **05:23** 检查一次。校验通过且规则有变化才提交到原来的 `main/ChinaDirect.sgmodule`。已添加的用户直接刷新模块即可。GitHub 定时运行可能延迟，公开仓库连续 60 天无活动时定时任务可能被暂停，可在 Actions 页面重新启用。
 
 1. 读取 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) 的加速域名和 [domain-list-community](https://github.com/v2fly/domain-list-community) 的 `geolocation-cn` 分类。只取两份清单同时列出的普通域名，限制顶级域名范围，跳过海外标记、正则、关键词和仅限完整主机名的规则。每次重新计算交集，已退出交集的自动规则会移除。
-2. 只读拉取 [Shadowrocket-AI](https://github.com/qjw951215-collab/Shadowrocket-AI/blob/main/AppleAI.sgmodule) 的非直连域名，排除相同域名、上级域名和子域名。基础规则如与 AI 出口冲突，停止发布。自动新增部分还会排除已知 Apple、OpenAI、鉴权、共享托管服务及去广告名单中存在覆盖关系的域名。原有基础规则仍需遵守上面的模块顺序。
+2. 只读拉取 [Shadowrocket-AI](https://github.com/qjw951215-collab/Shadowrocket-AI/blob/main/AppleAI.sgmodule) 的非直连域名，排除相同域名、上级域名和子域名。基础规则仅允许 `.cn` 与 AI 模块的 `icloud.com.cn` 重叠。请将 AI 模块放在「国内直连」前面，让 iCloud 优先走指定代理。其他基础规则冲突仍会停止发布。自动新增部分还会排除已知 Apple、OpenAI、鉴权、共享托管服务及去广告名单中存在覆盖关系的域名。原有基础规则仍需遵守上面的模块顺序。
 3. 下载失败、AI 格式异常、规则数量超出范围、相对上一版的新增与删除合计超过 15% 或测试失败时，保留上次发布的订阅。排查时可查看 Actions 日志。仅处理域名文本，不执行上游脚本。
 
 本地验证可在仓库根目录用 Python 3.10 或更高版本执行 `python3 build.py && python3 -m unittest -v`。生成文件请勿手动编辑，固定规则维护在 `base.txt`。
@@ -42,7 +42,7 @@ GitHub Actions 计划于每天北京时间 **05:23** 检查一次。校验通过
 | --- | --- |
 | `www.12306.cn`、`www.taobao.com`、`wx.qq.com` | 直连 |
 | `mobads.baidu.com` | 由[去广告模块](https://github.com/qjw951215-collab/Shadowrocket-Stash-AdBlock)拒绝 |
-| `guzzoni.apple.com`、`api.openai.com` | 由 AI 模块指定固定出口 |
+| `guzzoni.apple.com`、`api.openai.com`、`www.icloud.com.cn` | 由 AI 模块指定固定出口 |
 | `github.com` | 留给其他规则或主配置 |
 
 如需恢复原有分流，停用「国内直连」即可。

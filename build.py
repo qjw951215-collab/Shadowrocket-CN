@@ -96,6 +96,7 @@ def v2fly(data):
 def ai_routes(text):
     section = ''
     routes = set()
+    suffixes = set()
     for line in text.splitlines():
         line = line.strip()
         if not line or line.startswith('#'):
@@ -109,14 +110,21 @@ def ai_routes(text):
                     and valid(fields[1]) and fields[2], 'Unrecognized AI routing format')
             if fields[2] != 'direct':
                 routes.add(fields[1])
-    require(len(routes) >= 30 and {'guzzoni.apple.com', 'openai.com', 'chatgpt.com',
-            'apple-relay.apple.com', 'api.openai.com'} <= routes, 'Incomplete AI rules')
+                if fields[0] == 'domain-suffix':
+                    suffixes.add(fields[1])
+    required = {'guzzoni.apple.com', 'openai.com', 'chatgpt.com', 'apple-relay.apple.com'}
+    require(len(routes) >= 30 and required <= routes
+            and ('api.openai.com' in routes or 'openai.com' in suffixes), 'Incomplete AI rules')
     return routes
 
 
 def filter_sites(candidates, base, ai, ads):
-    # Reject both ancestors and descendants. Keep existing .cn for iCloud CN DIRECT.
-    require(all(not (parents(h) & base) for h in ai), 'Base would override AI')
+    # With AI above this module, its icloud.com.cn rule wins over the general .cn rule.
+    for host in ai:
+        overlap = parents(host) & base
+        if host == 'icloud.com.cn':
+            overlap.discard('cn')
+        require(not overlap, f'Base would override AI: {host}')
     require(all(not (parents(h) & ai) for h in base), 'Base overlaps AI suffix')
     blocked = ai | PROTECTED | ads
     denied_parents = {s for h in blocked for s in parents(h)}
