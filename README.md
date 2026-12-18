@@ -1,4 +1,9 @@
-# Shadowrocket 国内直连
+# Shadowrocket 国内直连 · China Direct Rules
+
+China mainland domain and IP direct-routing module for Shadowrocket; unmatched requests follow your existing configuration.
+
+**快速入口 / Quick links：** [模块订阅](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.sgmodule)
+
 
 适用于 iPhone 和 iPad 上的 Shadowrocket（小火箭）。国内常用域名和中国大陆 IP 走 `DIRECT`，未命中的流量继续按现有配置分流。无需安装证书，也无需填写节点名。
 
@@ -47,3 +52,10 @@ GitHub Actions 计划于每天北京时间 **05:23** 检查一次。校验通过
 | `github.com` | 留给其他规则或主配置 |
 
 如需恢复原有分流，停用「国内直连」即可。
+
+
+## 支持与反馈 / Support
+
+如果项目对你有帮助，欢迎在仓库右上角点击 ⭐ Star，方便之后找到更新。If this project helps, consider starring it. [反馈问题 / Issues](https://github.com/qjw951215-collab/Shadowrocket-CN/issues) 时请不要附上账号、密码或私有订阅地址。
+
+**相关项目 / Related projects：** [Shadowrocket-AI](https://github.com/qjw951215-collab/Shadowrocket-AI) · [Shadowrocket-Stash-AdBlock](https://github.com/qjw951215-collab/Shadowrocket-Stash-AdBlock)
