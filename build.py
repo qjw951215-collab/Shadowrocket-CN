@@ -119,10 +119,10 @@ def ai_routes(text):
 
 
 def filter_sites(candidates, base, ai, ads):
-    # With AI above this module, its icloud.com.cn rule wins over the general .cn rule.
+    # Only these Apple suffixes intentionally precede the general .cn rule.
     for host in ai:
         overlap = parents(host) & base
-        if host == 'icloud.com.cn':
+        if host in {'icloud.com.cn', 'apple.com.cn', 'apple.cn'}:
             overlap.discard('cn')
         require(not overlap, f'Base would override AI: {host}')
     require(all(not (parents(h) & ai) for h in base), 'Base overlaps AI suffix')

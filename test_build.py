@@ -21,10 +21,13 @@ class RoutingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build.filter_sites(set(), base, ai, set())
 
-    def test_icloud_precedes_cn_only(self):
-        self.assertEqual(build.filter_sites({'example.net'}, {'cn'}, {'icloud.com.cn'}, set()),
-                         {'example.net'})
+    def test_apple_precedes_cn_only(self):
+        apple = {'icloud.com.cn', 'apple.com.cn', 'apple.cn'}
+        self.assertEqual(build.filter_sites({'example.net'}, {'cn'}, apple, set()), {'example.net'})
         for base, ai in [({'cn', 'com.cn'}, {'icloud.com.cn'}),
+                         ({'cn', 'com.cn'}, {'apple.com.cn'}),
+                         ({'cn', 'apple.cn'}, {'apple.cn'}),
+                         ({'cn'}, {'sample.apple.cn'}),
                          ({'cn', 'icloud.com.cn'}, {'icloud.com.cn'}),
                          ({'cn'}, {'icloud.com.cn', 'other.cn'}),
                          ({'cn', 'sub.icloud.com.cn'}, {'icloud.com.cn'})]:
