@@ -150,6 +150,10 @@ def render(base, extra):
     return '\n'.join(lines) + '\n'
 
 
+def render_clash(domains):
+    return 'payload:\n' + ''.join(f'  - DOMAIN-SUFFIX,{h}\n' for h in sorted(domains))
+
+
 def verify_change(previous, current):
     require(1000 <= len(current) <= 15000, 'Unexpected rule count')
     require(len(previous ^ current) <= len(previous) * 0.15, 'Change exceeds 15%, review inputs')
@@ -176,6 +180,7 @@ def main():
     temp = OUT.with_suffix('.tmp')
     temp.write_text(result)
     temp.replace(OUT)
+    OUT.with_suffix(".yaml").write_text(render_clash(current))
 
 
 if __name__ == '__main__':

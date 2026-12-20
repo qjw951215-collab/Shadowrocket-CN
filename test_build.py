@@ -3,6 +3,13 @@ import build
 
 
 class RoutingTests(unittest.TestCase):
+    def test_clash_subscription(self):
+        domains = {line.split(',')[1] for line in build.OUT.read_text().splitlines()
+                   if line.startswith('DOMAIN-SUFFIX,')}
+        payload = build.OUT.with_suffix('.yaml').read_text().splitlines()
+        self.assertEqual(payload[0], 'payload:')
+        self.assertEqual(payload[1:], ['  - DOMAIN-SUFFIX,' + h for h in sorted(domains)])
+
     def test_exclusions(self):
         candidates = {
             'sample.com', 'sub.sample.com', 'qq.com', 'image.qq.com', 'site.cn',

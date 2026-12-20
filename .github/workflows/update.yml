@@ -24,7 +24,7 @@ jobs:
           python3 -m unittest -v
       - name: Publish only changed rules
         run: |
-          git add -- ChinaDirect.sgmodule
+          git add -- ChinaDirect.sgmodule ChinaDirect.yaml
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

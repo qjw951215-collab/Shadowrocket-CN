@@ -2,12 +2,12 @@
 
 China mainland domain and IP direct-routing module for Shadowrocket; unmatched requests follow your existing configuration.
 
-**快速入口 / Quick links：** [模块订阅](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.sgmodule)
+**快速入口 / Quick links：** [Shadowrocket 模块](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.sgmodule) · [Stash / OpenClash 规则订阅](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.yaml)
 
 
 适用于 iPhone 和 iPad 上的 Shadowrocket（小火箭）。国内常用域名和中国大陆 IP 走 `DIRECT`，未命中的流量继续按现有配置分流。无需安装证书，也无需填写节点名。
 
-## 添加订阅
+## Shadowrocket 添加订阅
 
 1. 打开 Shadowrocket → 配置 → 模块 → 右上角 ＋，粘贴下方链接并下载。
 2. 启用「国内直连」，将首页的「全局路由」设为「配置」。
@@ -19,6 +19,26 @@ https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDir
 
 **顺序会影响拦截效果。** 例如 `mobads.baidu.com` 既是广告主机，也属于 `baidu.com`。把去广告模块放在前面，才能优先匹配 `REJECT`。模块规则优先于主配置，若特殊分流只写在主配置里，请检查有无域名重叠。
 
+## Stash / OpenClash 国内直连
+
+两端共用以下域名规则集，不含代理节点。请将它添加到现有配置的 `rule-providers`，并将下面两条规则按顺序放在去广告和 AI 规则之后、兜底规则之前。已有同名配置段时只合并对应条目。
+
+```yaml
+rule-providers:
+  ChinaDirect:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.yaml
+    path: ./ruleset/ChinaDirect.yaml
+    interval: 86400
+
+rules:
+  - RULE-SET,ChinaDirect,DIRECT
+  - GEOIP,CN,DIRECT,no-resolve
+```
+
+第一条规则按订阅中的域名直连，每 24 小时刷新一次。第二条使用客户端的 GeoIP 数据库匹配大陆 IP，已有相同规则时无需重复添加。
+
 ## 分流范围
 
 - 171 条基础域名后缀规则加上每日筛选的域名，覆盖 `.cn`、`.中国`、`.中國` 及微信、支付宝、淘宝、京东、抖音、小红书、哔哩哔哩、百度、地图、银行等常用服务的部分域名。按域名匹配，同一 App 的不同请求可能采用不同线路。
@@ -29,7 +49,7 @@ https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDir
 
 [查看运行记录或手动更新](https://github.com/qjw951215-collab/Shadowrocket-CN/actions/workflows/update.yml) · [生成脚本](build.py) · [基础清单](base.txt)
 
-GitHub Actions 计划于每天北京时间 **05:23** 检查一次。校验通过且规则有变化才提交到原来的 `main/ChinaDirect.sgmodule`。已添加的用户直接刷新模块即可。GitHub 定时运行可能延迟，公开仓库连续 60 天无活动时定时任务可能被暂停，可在 Actions 页面重新启用。
+GitHub Actions 计划于每天北京时间 **05:23** 检查一次。校验通过且规则有变化才同步更新 `ChinaDirect.sgmodule` 和 `ChinaDirect.yaml`。已添加的用户直接刷新模块即可。GitHub 定时运行可能延迟，公开仓库连续 60 天无活动时定时任务可能被暂停，可在 Actions 页面重新启用。
 
 1. 读取 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) 的加速域名和 [domain-list-community](https://github.com/v2fly/domain-list-community) 的 `geolocation-cn` 分类。只取两份清单同时列出的普通域名，限制顶级域名范围，跳过海外标记、正则、关键词和仅限完整主机名的规则。每次重新计算交集，已退出交集的自动规则会移除。
 2. 只读拉取 [Shadowrocket-AI](https://github.com/qjw951215-collab/Shadowrocket-AI/blob/main/AppleAI.sgmodule) 的非直连域名，排除相同域名、上级域名和子域名。基础规则仅允许 `.cn` 与 AI 模块中的 `icloud.com.cn`、`apple.com.cn` 和 `apple.cn` 重叠。请将 AI 模块排在「国内直连」前面，让这些域名优先使用「Apple出口」。其他基础规则冲突仍会停止发布。自动新增部分还会排除已知 Apple、OpenAI、鉴权、共享托管服务及去广告名单中存在覆盖关系的域名。原有基础规则仍需遵守上面的模块顺序。
