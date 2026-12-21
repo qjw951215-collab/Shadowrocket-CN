@@ -1,5 +1,7 @@
 # Shadowrocket 国内直连 · China Direct Rules
 
+[项目与订阅总目录](https://github.com/qjw951215-collab/OpenClash-Loon-Rules#项目与订阅总目录) / 规则源 · 国内直连 · [Loon 整合版](https://github.com/qjw951215-collab/Loon-Rules)
+
 China mainland domain and IP direct-routing module for Shadowrocket; unmatched requests follow your existing configuration.
 
 **快速入口 / Quick links：** [Shadowrocket 模块](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.sgmodule) · [Stash 规则订阅](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.yaml)
