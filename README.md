@@ -2,7 +2,7 @@
 
 China mainland domain and IP direct-routing module for Shadowrocket; unmatched requests follow your existing configuration.
 
-**快速入口 / Quick links：** [Shadowrocket 模块](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.sgmodule) · [Stash / OpenClash 规则订阅](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.yaml)
+**快速入口 / Quick links：** [Shadowrocket 模块](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.sgmodule) · [Stash 规则订阅](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.yaml)
 
 
 适用于 iPhone 和 iPad 上的 Shadowrocket（小火箭）。国内常用域名和中国大陆 IP 走 `DIRECT`，未命中的流量继续按现有配置分流。无需安装证书，也无需填写节点名。
@@ -19,9 +19,9 @@ https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDir
 
 **顺序会影响拦截效果。** 例如 `mobads.baidu.com` 既是广告主机，也属于 `baidu.com`。把去广告模块放在前面，才能优先匹配 `REJECT`。模块规则优先于主配置，若特殊分流只写在主配置里，请检查有无域名重叠。
 
-## Stash / OpenClash 国内直连
+## Stash 国内直连
 
-两端共用以下域名规则集，不含代理节点。请将它添加到现有配置的 `rule-providers`，并将下面两条规则按顺序放在去广告和 AI 规则之后、兜底规则之前。已有同名配置段时只合并对应条目。
+Stash 使用以下域名规则集，不含代理节点。请将它添加到现有配置的 `rule-providers`，并将下面两条规则按顺序放在去广告和 AI 规则之后、兜底规则之前。已有同名配置段时只合并对应条目。
 
 ```yaml
 rule-providers:
