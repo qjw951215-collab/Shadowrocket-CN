@@ -4,7 +4,7 @@
 
 China mainland domain and IP direct-routing module for Shadowrocket; unmatched requests follow your existing configuration.
 
-**快速入口 / Quick links：** [Shadowrocket 模块](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.sgmodule) · [Stash 规则订阅](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.yaml)
+**快速入口 / Quick links：** [Shadowrocket 模块](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.sgmodule) · [Stash 覆写](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.stoverride) · [Stash 规则集](https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.yaml)
 
 
 适用于 iPhone 和 iPad 上的 Shadowrocket（小火箭）。国内常用域名和中国大陆 IP 走 `DIRECT`，未命中的流量继续按现有配置分流。无需安装证书，也无需填写节点名。
@@ -23,6 +23,16 @@ https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDir
 
 ## Stash 国内直连
 
+在 Stash「覆写」点 ＋，从 URL 添加以下地址并启用。首次载入后检查 qjw-ChinaDirect 是否下载成功。
+
+```text
+https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.stoverride
+```
+
+覆写从上到下合并，规则默认前插。把国内直连覆写排在去广告和 AI 覆写上方，使后合并的广告和 AI 规则优先。若这两类规则仅在主配置里，请改用下方手动方式控制顺序。已启用 Stash-Loon-Rules 整套覆写时无需重复添加。
+
+### 手动配置规则集（与上方覆写二选一）
+
 Stash 使用以下域名规则集，不含代理节点。请将它添加到现有配置的 `rule-providers`，并将下面两条规则按顺序放在去广告和 AI 规则之后、兜底规则之前。已有同名配置段时只合并对应条目。
 
 ```yaml
@@ -32,14 +42,14 @@ rule-providers:
     behavior: classical
     url: https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.yaml
     path: ./ruleset/ChinaDirect.yaml
-    interval: 86400
+    interval: 14400
 
 rules:
   - RULE-SET,ChinaDirect,DIRECT
   - GEOIP,CN,DIRECT,no-resolve
 ```
 
-第一条规则按订阅中的域名直连，每 24 小时刷新一次。第二条使用客户端的 GeoIP 数据库匹配大陆 IP，已有相同规则时无需重复添加。
+第一条规则按订阅中的域名直连，每 4 小时刷新一次。第二条使用客户端的 GeoIP 数据库匹配大陆 IP，已有相同规则时无需重复添加。
 
 ## 分流范围
 

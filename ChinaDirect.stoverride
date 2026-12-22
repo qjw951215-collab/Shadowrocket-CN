@@ -1,0 +1,12 @@
+name: 国内直连
+desc: 每 4 小时刷新域名清单。请放在去广告和 AI 覆写上方，已使用整套 Loon 分流时无需启用。
+category: 分流
+rule-providers:
+  qjw-ChinaDirect:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/qjw951215-collab/Shadowrocket-CN/main/ChinaDirect.yaml
+    interval: 14400
+rules:
+  - RULE-SET,qjw-ChinaDirect,DIRECT
+  - GEOIP,CN,DIRECT,no-resolve
