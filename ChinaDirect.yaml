@@ -661,7 +661,6 @@ payload:
   - DOMAIN-SUFFIX,bdsagslbtest.com
   - DOMAIN-SUFFIX,bdstatic.com
   - DOMAIN-SUFFIX,bdtjrcv.com
-  - DOMAIN-SUFFIX,bdurl.net
   - DOMAIN-SUFFIX,bdxiguaimg.com
   - DOMAIN-SUFFIX,bdxigualive.com
   - DOMAIN-SUFFIX,bdxiguastatic.com
