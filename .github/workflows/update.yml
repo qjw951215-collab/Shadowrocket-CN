@@ -1,11 +1,11 @@
 name: Update China Direct
 on:
   schedule:
-    - cron: '23 21 * * *'  # 05:23 Asia/Shanghai
+    - cron: '23 1,5,9,13,17,21 * * *'  # 01:23 then every 4 hours Asia/Shanghai
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [build.py, test_build.py, base.txt, .github/workflows/update.yml]
+    paths: [build.py, test_build.py, base.txt, reviewed.txt, .github/workflows/update.yml]
 
 permissions:
   contents: write
@@ -20,6 +20,7 @@ jobs:
       - name: Fetch, filter and validate
         shell: bash
         run: |
+          set -euo pipefail
           python3 build.py | tee -a "$GITHUB_STEP_SUMMARY"
           python3 -m unittest -v
       - name: Publish only changed rules

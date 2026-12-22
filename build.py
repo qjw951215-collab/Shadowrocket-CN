@@ -118,6 +118,74 @@ def ai_routes(text):
     return routes
 
 
+# Accept only explicit domain suffix syntax from each project.
+FEEDS = {
+    'meta': ('MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-cn.list', '+.', 3000),
+    'china': ('blackmatrix7/ios_rule_script/master/rule/Clash/China/China_Domain.txt', '.', 2000),
+    'acl': ('ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list', 'DOMAIN-SUFFIX,', 300),
+    'direct': ('Loyalsoldier/surge-rules/release/direct.txt', '.', 60000),
+    'proxy': ('Loyalsoldier/surge-rules/release/proxy.txt', '.', 10000),
+}
+GUARD = set("""
+oaistatic.com oaiusercontent.com oaistatsig.com openai.com chatgpt.com
+chatgptusercontent.com openaiapi-site.azureedge.net openai.org chat.com
+apple.com apple-dns.net apple-cloudkit.com siri.com icloud.com aaplimg.com
+apple-relay.cloudflare.com apple-relay.fastly-edge.com mask-api.icloud.com
+fastly-edge.com livekit.cloud statsig.com statsigapi.net featuregates.org
+intercom.io intercomcdn.com sentry.io workos.com workoscdn.com stripe.com
+cloudflareinsights.com browser-intake-datadoghq.com cdn-apple.com
+auth0.com arkoselabs.com imgix.net challenges.cloudflare.com
+openaimerge.com azurefd.net azureedge.net windows.net fastly.net
+ai.com algolia.net identrust.com launchdarkly.com observeit.net segment.io
+usefathom.com datadoghq.com cloudflare.net akamaized.net cdn-apple.com
+anthropic.com claude.ai claude.com claudeusercontent.com x.ai grok.com
+perplexity.ai pplx.ai deepmind.com deepmind.google meta.ai googleapis.com
+""".split())
+PROTECTED.update(GUARD)
+# Do not introduce shared CDN or analytics suffixes via supplemental feeds.
+SUPPLEMENT_EXCLUSIONS = {'yunjiasu-cdn.net', 'mmstat.com', 'meitustat.com',
+                          'clouddn.com', 'alibabacloud.com', 'aliexpress.com'}
+
+def suffixes(text, prefix):
+    return {line[len(prefix):] for line in text.splitlines()
+            if line.startswith(prefix) and valid(line[len(prefix):])}
+
+
+def corroborated(dns, feeds, reviewed):
+    m, b, a = (feeds[key] for key in ('meta', 'china', 'acl'))
+    # Automatic expansion needs two service lists plus dnsmasq and direct.
+    consensus = dns & ((m & b) | (m & a) | (a & b))
+    candidates = feeds['direct'] & (consensus | (reviewed & (m | b | a)))
+    proxy = feeds['proxy']
+    excluded = {p for host in proxy for p in parents(host)}
+    denied = proxy | SUPPLEMENT_EXCLUSIONS
+    return {h for h in candidates if h not in excluded and not parents(h) & denied}
+
+
+def supplements(dns):
+    feeds = {}
+    for key, (path, prefix, minimum) in FEEDS.items():
+        raw = download(RAW + path).decode('utf-8-sig')
+        feeds[key] = suffixes(raw, prefix)
+        require(len(feeds[key]) >= minimum, 'Incomplete feed: ' + key)
+        if key == 'proxy':
+            feeds[key].update(line for line in raw.splitlines() if valid(line))
+    reviewed = set(Path('reviewed.txt').read_text().splitlines())
+    require(all(valid(h) for h in reviewed), 'Invalid reviewed domain')
+    return corroborated(dns, feeds, reviewed)
+
+
+def check_ai(current, ai):
+    for h in ai | GUARD:
+        overlap = parents(h) & current
+        if h in {'icloud.com.cn', 'apple.com.cn', 'apple.cn'}:
+            overlap.discard('cn')
+        require(not overlap, 'AI destination shadowed: ' + h)
+    guarded = ai | GUARD
+    for h in current:
+        require(not (parents(h) & guarded), 'AI subdomain captured: ' + h)
+
+
 def filter_sites(candidates, base, ai, ads):
     # Only these Apple suffixes intentionally precede the general .cn rule.
     for host in ai:
@@ -129,9 +197,10 @@ def filter_sites(candidates, base, ai, ads):
     blocked = ai | PROTECTED | ads
     denied_parents = {s for h in blocked for s in parents(h)}
     extra = set()
+    unavailable = blocked | base
     for h in candidates:
         if (not valid(h) or h.rsplit('.', 1)[1] not in GENERIC or
-                h in denied_parents or parents(h) & (blocked | base) or
+                h in denied_parents or parents(h) & unavailable or
                 re.search(r'apple|icloud|siri|chat-?gpt|open-?ai|oauth|captcha|'
                           r'cloudflare|cloudfront|akamai|fastly|(^|[.-])(boe|test)[.-]', h)):
             continue
@@ -144,7 +213,7 @@ def render(base, extra):
              '#!desc=国内常用域名与中国大陆 IP 直连，未匹配流量沿用原配置。请排在去广告和 AI 模块之后。',
              '#!category=分流', '', '[Rule]', '# 基础域名']
     lines.extend('DOMAIN-SUFFIX,' + h + ',DIRECT' for h in sorted(base))
-    lines.extend(['', '# GitHub 双来源交集，来源与许可见仓库 notices 目录'])
+    lines.extend(['', '# GitHub 多来源交叉筛选，来源与许可见仓库 notices 目录'])
     lines.extend('DOMAIN-SUFFIX,' + h + ',DIRECT' for h in sorted(extra))
     lines.extend(['', '# 仅匹配 IP 请求，不触发额外 DNS 查询。', GEO])
     return '\n'.join(lines) + '\n'
@@ -170,11 +239,14 @@ def main():
     sites = v2fly(download(SITES))
     print(f'dnsmasq={len(dns)}, v2fly={len(sites)}, AI={len(ai)}, ads={len(ads)}')
     require(len(dns) >= 70000 and len(sites) >= 2500 and len(ads) >= 5000, 'Incomplete inputs')
-    extra = filter_sites(dns & sites, base, ai, ads)
+    more = supplements(dns)
+    print(f'corroborated={len(more)}')
+    extra = filter_sites((dns & sites) | more, base, ai, ads)
     previous = set(re.findall(r'^DOMAIN-SUFFIX,([^,]+),DIRECT$', OUT.read_text(), re.M))
     current = base | extra
     print(f'base={len(base)}, extra={len(extra)}, total={len(current)}, '
           f'added={len(current - previous)}, removed={len(previous - current)}')
+    check_ai(current, ai)
     verify_change(previous, current)
     result = render(base, extra)
     temp = OUT.with_suffix('.tmp')

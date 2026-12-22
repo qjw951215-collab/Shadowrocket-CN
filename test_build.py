@@ -84,3 +84,30 @@ class RoutingTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SupplementTests(unittest.TestCase):
+    def test_suffix_format(self):
+        for prefix in ('+.', '.', 'DOMAIN-SUFFIX,'):
+            data = '\n'.join([prefix + 'ok.com', 'literal.net', prefix + 'cn',
+                              prefix + 'bad.com,PROXY', prefix + '*.bad.com'])
+            self.assertEqual(build.suffixes(data, prefix), {'ok.com'})
+
+    def test_source_quorum_and_proxy_veto(self):
+        all_sites = {'ok.com', 'one.org', 'reviewed.net', 'conflict.com',
+                     'sub.proxy.com', 'notdirect.com', 'nodns.net'}
+        feeds = dict(meta=all_sites, acl=set(), china=all_sites-{'one.org', 'reviewed.net'},
+                     direct=all_sites-{'notdirect.com'}, proxy={'proxy.com','api.conflict.com'})
+        self.assertEqual(build.corroborated(all_sites-{'nodns.net'}, feeds, {'reviewed.net'}),
+                         {'ok.com', 'reviewed.net'})
+
+    def test_ai_guard(self):
+        for host in ['apple.com', 'mask-api.icloud.com', 'guzzoni.apple.com',
+                     'apple-relay.cloudflare.com', 'chatgpt.livekit.cloud',
+                     'api.openai.com', 'oaistatic.com', 'oaiusercontent.com',
+                     'auth0.com', 'workos.com', 'statsig.com', 'fastly-edge.com']:
+            with self.subTest(host=host), self.assertRaises(ValueError):
+                build.check_ai({host}, set())
+        current = {s.split(',')[1] for s in build.OUT.read_text().splitlines()
+                   if s.startswith('DOMAIN-SUFFIX,')}
+        build.check_ai(current, set())

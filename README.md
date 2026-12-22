@@ -43,17 +43,17 @@ rules:
 
 ## 分流范围
 
-- 171 条基础域名后缀规则加上每日筛选的域名，覆盖 `.cn`、`.中国`、`.中國` 及微信、支付宝、淘宝、京东、抖音、小红书、哔哩哔哩、百度、地图、银行等常用服务的部分域名。按域名匹配，同一 App 的不同请求可能采用不同线路。
+- 171 条基础域名后缀规则加上每 4 小时筛选的域名，覆盖 `.cn`、`.中国`、`.中國` 及微信、支付宝、淘宝、京东、抖音、小红书、哔哩哔哩、百度、地图、银行等常用服务的部分域名。按域名匹配，同一 App 的不同请求可能采用不同线路。
 - 一条 `GEOIP,CN,DIRECT,no-resolve` 规则，按本机 GeoIP 数据库识别大陆 IP。不会为了地域判断额外解析未匹配的域名。若某国内域名未列入清单，其请求仍可由主配置处理。
 - 不添加代理、DNS、HTTPS 解密或兜底规则。不会主动指定境外流量的出口。Siri 与 ChatGPT 的固定出口仍需单独启用原有 [AI 模块](https://github.com/qjw951215-collab/Shadowrocket-AI)。
 
-## 每日更新
+## 每 4 小时更新
 
 [查看运行记录或手动更新](https://github.com/qjw951215-collab/Shadowrocket-CN/actions/workflows/update.yml) · [生成脚本](build.py) · [基础清单](base.txt)
 
-GitHub Actions 计划于每天北京时间 **05:23** 检查一次。校验通过且规则有变化才同步更新 `ChinaDirect.sgmodule` 和 `ChinaDirect.yaml`。已添加的用户直接刷新模块即可。GitHub 定时运行可能延迟，公开仓库连续 60 天无活动时定时任务可能被暂停，可在 Actions 页面重新启用。
+GitHub Actions 计划于北京时间 **01:23、05:23、09:23、13:23、17:23、21:23** 检查。校验通过且规则有变化才同步更新 `ChinaDirect.sgmodule` 和 `ChinaDirect.yaml`。已添加的用户直接刷新模块即可。GitHub 定时运行可能延迟，公开仓库连续 60 天无活动时定时任务可能被暂停，可在 Actions 页面重新启用。
 
-1. 读取 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) 的加速域名和 [domain-list-community](https://github.com/v2fly/domain-list-community) 的 `geolocation-cn` 分类。只取两份清单同时列出的普通域名，限制顶级域名范围，跳过海外标记、正则、关键词和仅限完整主机名的规则。每次重新计算交集，已退出交集的自动规则会移除。
+1. 原有来源继续取 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) 和 [domain-list-community](https://github.com/v2fly/domain-list-community) 国内域名的交集。补充来源使用 [MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/geolocation-cn.list)、[blackmatrix7](https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Clash/China/China_Domain.txt)、[ACL4SSR](https://github.com/ACL4SSR/ACL4SSR/blob/master/Clash/ChinaDomain.list) 与 [Loyalsoldier](https://github.com/Loyalsoldier/surge-rules/tree/release)。自动补充须命中前三份中的至少两份、dnsmasq 和 Loyalsoldier direct。[已核对的候选](reviewed.txt) 须命中前三份中的至少一份及 direct。补充时排除 Loyalsoldier proxy 中有包含关系的域名。不同项目可能共用数据来源。只接收域名后缀，不从这些清单导入关键词、IP、正则或脚本。
 2. 只读拉取 [Shadowrocket-AI](https://github.com/qjw951215-collab/Shadowrocket-AI/blob/main/AppleAI.sgmodule) 的非直连域名，排除相同域名、上级域名和子域名。基础规则仅允许 `.cn` 与 AI 模块中的 `icloud.com.cn`、`apple.com.cn` 和 `apple.cn` 重叠。请将 AI 模块排在「国内直连」前面，让这些域名优先使用「Apple出口」。其他基础规则冲突仍会停止发布。自动新增部分还会排除已知 Apple、OpenAI、鉴权、共享托管服务及去广告名单中存在覆盖关系的域名。原有基础规则仍需遵守上面的模块顺序。
 3. 下载失败、AI 格式异常、规则数量超出范围、相对上一版的新增与删除合计超过 15% 或测试失败时，保留上次发布的订阅。排查时可查看 Actions 日志。仅处理域名文本，不执行上游脚本。
 
