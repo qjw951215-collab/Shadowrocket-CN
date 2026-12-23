@@ -839,7 +839,6 @@ payload:
   - DOMAIN-SUFFIX,bytedgames.com
   - DOMAIN-SUFFIX,bytedns.com
   - DOMAIN-SUFFIX,bytedns.net
-  - DOMAIN-SUFFIX,bytedns1.com
   - DOMAIN-SUFFIX,bytedns2.com
   - DOMAIN-SUFFIX,bytedns3.com
   - DOMAIN-SUFFIX,bytedns4.com
@@ -938,7 +937,6 @@ payload:
   - DOMAIN-SUFFIX,cdn20.com
   - DOMAIN-SUFFIX,cdn30.org
   - DOMAIN-SUFFIX,cdnbuild.com
-  - DOMAIN-SUFFIX,cdnbuild.net
   - DOMAIN-SUFFIX,cdncl.net
   - DOMAIN-SUFFIX,cdndm5.com
   - DOMAIN-SUFFIX,cdndns1.com
@@ -946,7 +944,6 @@ payload:
   - DOMAIN-SUFFIX,cdndo.com
   - DOMAIN-SUFFIX,cdndoctor.com
   - DOMAIN-SUFFIX,cdngot.com
-  - DOMAIN-SUFFIX,cdngslb.com
   - DOMAIN-SUFFIX,cdnhwc1.com
   - DOMAIN-SUFFIX,cdnhwc10.com
   - DOMAIN-SUFFIX,cdnhwc2.com
@@ -2819,7 +2816,6 @@ payload:
   - DOMAIN-SUFFIX,kunlunaq.com
   - DOMAIN-SUFFIX,kunlunar.com
   - DOMAIN-SUFFIX,kunlunca.com
-  - DOMAIN-SUFFIX,kunluncan.com
   - DOMAIN-SUFFIX,kunlunea.com
   - DOMAIN-SUFFIX,kunlungem.com
   - DOMAIN-SUFFIX,kunlungr.com
