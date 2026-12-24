@@ -1338,6 +1338,7 @@ payload:
   - DOMAIN-SUFFIX,ctiforum.com
   - DOMAIN-SUFFIX,ctlcdn.com
   - DOMAIN-SUFFIX,ctlcdn.net
+  - DOMAIN-SUFFIX,ctobsnssdk.com
   - DOMAIN-SUFFIX,ctoutiao.com
   - DOMAIN-SUFFIX,ctovcdn.com
   - DOMAIN-SUFFIX,ctrender.com
@@ -1774,6 +1775,7 @@ payload:
   - DOMAIN-SUFFIX,fengniao.com
   - DOMAIN-SUFFIX,fengsutb.com
   - DOMAIN-SUFFIX,fengxian110.com
+  - DOMAIN-SUFFIX,fenxi.com
   - DOMAIN-SUFFIX,ffbuddy.com
   - DOMAIN-SUFFIX,fhldns.com
   - DOMAIN-SUFFIX,fhyx.com
@@ -4408,6 +4410,7 @@ payload:
   - DOMAIN-SUFFIX,volcdsagslb.net
   - DOMAIN-SUFFIX,volcdsalb.net
   - DOMAIN-SUFFIX,volceapi.com
+  - DOMAIN-SUFFIX,volceapplog.com
   - DOMAIN-SUFFIX,volcecr.com
   - DOMAIN-SUFFIX,volcecw.com
   - DOMAIN-SUFFIX,volcengine-api.com
